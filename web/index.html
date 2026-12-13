@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Globino</title>
+<style>
+:root{--bg:#f6f4fa;--card:#fff;--ink:#221b33;--mute:#706a80;--acc:#6d3fc4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px}
+h1{margin:0;color:var(--acc)} p{color:var(--mute)}
+.card{background:var(--card);border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 12px #2a1a4a12}
+#drop{display:block;border:2px dashed var(--acc);text-align:center;cursor:pointer;padding:36px}
+#drop.over{background:#efe8fb}
+img{max-width:100%;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.stats b{display:block;font-size:28px;color:var(--acc)}
+.row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center}
+.bar{height:10px;background:#ece8f4;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Globino</h1>
+<p>شمارش سلول‌های خون و تشخیص نوع گلبول سفید. فقط برای استفاده‌ی آموزشی؛ ابزار تشخیص پزشکی نیست.</p>
+<label id="drop" class="card">تصویر لام خون را اینجا رها کنید یا کلیک کنید<input type="file" id="file" accept="image/*" hidden></label>
+<div id="status" class="card" hidden></div>
+<section id="out" hidden>
+  <div class="card stats"><div><b id="rbc"></b>گلبول قرمز</div><div><b id="wbc"></b>گلبول سفید</div><div><b id="plt"></b>پلاکت</div></div>
+  <div class="card"><img id="img" alt="تصویر تحلیل‌شده"></div>
+  <div class="card"><h3>شمارش افتراقی</h3><div id="diff"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const say=t=>{$('status').hidden=!t;$('status').textContent=t};
+async function run(file){
+  if(!file)return;
+  $('out').hidden=true;say('در حال ارسال…');
+  try{
+    const body=new FormData();body.append('file',file);
+    let r=await fetch('/analyze',{method:'POST',body}),j=await r.json();
+    if(!r.ok)throw Error(j.detail);
+    const id=j.job_id;say('در حال تحلیل…');
+    for(let n=0;n<180;n++){
+      const res=await (await fetch('/jobs/'+id)).json();
+      if(res.status==='error')throw Error(res.detail);
+      if(res.status==='done')return show(id,res);
+      await new Promise(ok=>setTimeout(ok,1000));
+    }
+    throw Error('پاسخی نرسید؛ worker و Kafka را بررسی کنید');
+  }catch(e){say('خطا: '+e.message)}
+}
+function show(id,res){
+  say('');$('out').hidden=false;
+  $('rbc').textContent=res.counts.RBC||0;
+  $('wbc').textContent=res.counts.WBC||0;
+  $('plt').textContent=res.counts.Platelet||res.counts.Platelets||0;
+  $('img').src='/jobs/'+id+'/image';
+  const total=res.cells.length;
+  $('diff').replaceChildren(...Object.entries(res.wbc).map(([name,n])=>{
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML='<span></span><span class="bar"><i></i></span><span></span>';
+    row.children[0].textContent=name;
+    row.querySelector('i').style.width=100*n/total+'%';
+    row.children[2].textContent=n+' ('+Math.round(100*n/total)+'%)';
+    return row;
+  }));
+  if(!total)$('diff').textContent='گلبول سفیدی پیدا نشد.';
+}
+$('file').onchange=e=>{run(e.target.files[0]);e.target.value=''};
+const d=$('drop');
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');run(e.dataTransfer.files[0])};
+</script>
+</body>
+</html>

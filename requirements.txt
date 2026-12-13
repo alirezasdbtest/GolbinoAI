@@ -1,0 +1,11 @@
+torch
+torchvision
+timm
+ultralytics==8.4.230
+pillow
+numpy
+fastapi
+uvicorn
+python-multipart
+aiokafka
+python-dotenv
