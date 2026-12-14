@@ -1,6 +1,6 @@
 x-app: &app
   build: .
-  image: globino
+  image: golbinoai
   environment:
     KAFKA_URL: kafka:19092
     DET_MODEL: /models/best.pt
