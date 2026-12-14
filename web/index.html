@@ -1,80 +1,159 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GolbinoAI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GolbinoAI | تحلیل لام خون</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4fa;--card:#fff;--ink:#221b33;--mute:#706a80;--acc:#6d3fc4}
+:root{--ink:#160526;--mute:#321a4a;--violet:#6b2fb3;--eosin:#e0527f;--field:#fbeef3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
-main{max-width:960px;margin:auto;padding:24px 16px}
-h1{margin:0;color:var(--acc)} p{color:var(--mute)}
-.card{background:var(--card);border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 12px #2a1a4a12}
-#drop{display:block;border:2px dashed var(--acc);text-align:center;cursor:pointer;padding:36px}
-#drop.over{background:#efe8fb}
-img{max-width:100%;border-radius:10px}
+body{margin:0;min-height:100vh;background:var(--field);color:var(--ink);font:600 16px/1.9 Vazirmatn,Tahoma,sans-serif}
+.smear{position:fixed;inset:0;overflow:hidden;z-index:-1}
+.smear i{position:absolute;border-radius:50%;width:var(--s);height:var(--s);right:var(--x);top:var(--y);
+ background:radial-gradient(circle,#fbe3ea 0 18%,#ee8fab 52%,#d9678c 68%,#d9678c00 71%);animation:drift 14s ease-in-out infinite alternate}
+.smear i.n{background:radial-gradient(circle at 40% 40%,#4a148c 0 28%,#8e4cc9 42%,#d9c2f0 56%,#d9c2f000 71%)}
+@keyframes drift{to{transform:translate(30px,-40px) rotate(20deg)}}
+main{max-width:980px;margin:auto;padding:32px 16px 48px}
+header{text-align:center}
+h1{font-size:clamp(42px,9vw,76px);font-weight:900;line-height:1.3;margin:0;direction:ltr}
+header p{max-width:36em;margin:8px auto 24px;color:var(--mute)}
+.glass{background:linear-gradient(135deg,#ffffffa6,#ffffff4d);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+ border:1px solid #ffffffb3;box-shadow:inset 0 1px 1px #fff,inset 0 -8px 20px #ffffff40,0 12px 32px #4a148c26;border-radius:28px}
+.panel{padding:24px;margin-top:18px}
+.btn{font:800 16px Vazirmatn,Tahoma,sans-serif;color:var(--ink);border-radius:99px;padding:12px 28px;cursor:pointer;text-decoration:none;
+ position:relative;overflow:hidden;transition:transform .2s}
+.btn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,0%),#fff,#fff0 55%);opacity:.6;pointer-events:none}
+.btn:hover{transform:translateY(-2px) scale(1.03)} .btn:active{transform:scale(.97)}
+.btn.main{background:linear-gradient(135deg,#8b4fd6d9,#e0527fd9);color:#fff;text-shadow:0 1px 3px #0004}
+.btn.main::after{opacity:.25}
+.btn:focus-visible,#drop:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+#drop{text-align:center;padding:42px 20px;cursor:pointer}
+#drop.over{outline:3px dashed var(--violet)}
+#status{text-align:center;font-weight:600}
+#status.busy::before{content:"";display:inline-block;width:18px;height:18px;margin-left:10px;vertical-align:-3px;border:3px solid #6b2fb333;border-top-color:var(--violet);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-.stats b{display:block;font-size:28px;color:var(--acc)}
-.row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center}
-.bar{height:10px;background:#ece8f4;border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc)}
+.stats .glass{margin-top:18px;padding:14px 6px}
+.stats b{display:block;font-size:34px;font-weight:900;color:var(--violet)}
+img{display:block;max-width:100%;margin:auto;border-radius:18px}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+h2{font-size:21px;margin:0 0 10px}
+.row{margin-bottom:14px} .row div{display:flex;justify-content:space-between;gap:12px}
+.bar{height:10px;background:#6b2fb31f;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--eosin),var(--violet))}
+small{color:var(--mute);font-size:15px}
+b,h2{font-weight:900}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+footer{text-align:center;color:var(--mute);margin-top:24px;font-size:14px}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="smear" aria-hidden="true">
+<i style="--s:220px;--x:-60px;--y:40px"></i><i style="--s:150px;--x:18%;--y:4%"></i><i class="n" style="--s:300px;--x:74%;--y:8%"></i>
+<i style="--s:190px;--x:85%;--y:55%"></i><i style="--s:130px;--x:6%;--y:52%"></i><i class="n" style="--s:200px;--x:8%;--y:76%"></i><i style="--s:240px;--x:48%;--y:74%"></i>
+</div>
 <main>
+<header>
 <h1>GolbinoAI</h1>
-<p>شمارش سلول‌های خون و تشخیص نوع گلبول سفید. فقط برای استفاده‌ی آموزشی؛ ابزار تشخیص پزشکی نیست.</p>
-<label id="drop" class="card">تصویر لام خون را اینجا رها کنید یا کلیک کنید<input type="file" id="file" accept="image/*" hidden></label>
-<div id="status" class="card" hidden></div>
+<p>تصویر لام خون را بدهید تا گلبول‌های قرمز، سفید و پلاکت‌ها شمرده شوند و نوع هر گلبول سفید مشخص شود.</p>
+</header>
+<div id="drop" class="glass" tabindex="0" role="button">
+<p>تصویر را اینجا رها کنید</p>
+<span class="btn glass main">انتخاب تصویر</span>
+<p><small>عکس میکروسکوپی رنگ‌آمیزی‌شده، حداکثر ۱۰ مگابایت</small></p>
+<input type="file" id="file" accept="image/*" hidden>
+</div>
+<div id="status" class="glass panel" role="status" hidden></div>
 <section id="out" hidden>
-  <div class="card stats"><div><b id="rbc"></b>گلبول قرمز</div><div><b id="wbc"></b>گلبول سفید</div><div><b id="plt"></b>پلاکت</div></div>
-  <div class="card"><img id="img" alt="تصویر تحلیل‌شده"></div>
-  <div class="card"><h3>شمارش افتراقی</h3><div id="diff"></div></div>
+<div class="stats">
+<div class="glass"><b id="rbc"></b>گلبول قرمز</div><div class="glass"><b id="wbc"></b>گلبول سفید</div><div class="glass"><b id="plt"></b>پلاکت</div>
+</div>
+<div class="glass panel">
+<img id="img" alt="تصویر لام">
+<div class="actions">
+<button class="btn glass" id="toggle"></button>
+<a class="btn glass" id="save" download="golbino-result.png">دانلود نتیجه</a>
+<button class="btn glass main" id="again">تصویر جدید</button>
+</div>
+</div>
+<div class="glass panel"><h2>سهم هر نوع گلبول سفید</h2><div id="diff"></div></div>
 </section>
+<section class="glass panel">
+<h2>پنج نوع گلبول سفید</h2>
+<div class="guide">
+<p><b>نوتروفیل</b><br><small>فراوان‌ترین نوع و خط اول دفاع در برابر باکتری‌ها. هسته‌ی چندقسمتی دارد.</small></p>
+<p><b>لنفوسیت</b><br><small>مسئول ایمنی اختصاصی و آنتی‌بادی. هسته‌ی گرد و درشت دارد.</small></p>
+<p><b>مونوسیت</b><br><small>بزرگ‌ترین گلبول سفید که در بافت به ماکروفاژ تبدیل می‌شود.</small></p>
+<p><b>ائوزینوفیل</b><br><small>در آلرژی و عفونت انگلی نقش دارد. گرانول‌های نارنجی دارد.</small></p>
+<p><b>بازوفیل</b><br><small>کمیاب‌ترین نوع، با گرانول‌های تیره‌ی حاوی هیستامین.</small></p>
+</div>
+</section>
+<footer>پروژه‌ی دانشگاهی است و جایگزین تشخیص پزشک یا آزمایشگاه نیست.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const say=t=>{$('status').hidden=!t;$('status').textContent=t};
+const fa={Neutrophil:'نوتروفیل',Lymphocyte:'لنفوسیت',Monocyte:'مونوسیت',Eosinophil:'ائوزینوفیل',Basophil:'بازوفیل',Review:'نیازمند بررسی متخصص'};
+let original,result,busy=false;
+const say=(t,spin)=>{$('status').hidden=!t;$('status').textContent=t;$('status').classList.toggle('busy',!!spin)};
+function view(isResult){
+  $('img').src=isResult?result:original;
+  $('toggle').textContent=isResult?'نمایش تصویر اصلی':'نمایش تحلیل';
+  $('toggle').onclick=()=>view(!isResult);
+}
 async function run(file){
-  if(!file)return;
-  $('out').hidden=true;say('در حال ارسال…');
+  if(!file||busy)return;
+  busy=true;$('out').hidden=true;say('در حال ارسال تصویر',true);
   try{
     const body=new FormData();body.append('file',file);
-    let r=await fetch('/analyze',{method:'POST',body}),j=await r.json();
+    const r=await fetch('/analyze',{method:'POST',body}),j=await r.json();
     if(!r.ok)throw Error(j.detail);
-    const id=j.job_id;say('در حال تحلیل…');
-    for(let n=0;n<180;n++){
-      const res=await (await fetch('/jobs/'+id)).json();
+    say('در حال تحلیل سلول‌ها',true);
+    for(let n=0;;n++){
+      const res=await(await fetch('/jobs/'+j.job_id)).json();
       if(res.status==='error')throw Error(res.detail);
-      if(res.status==='done')return show(id,res);
+      if(res.status==='done'){
+        URL.revokeObjectURL(original);original=URL.createObjectURL(file);
+        show(j.job_id,res);break;
+      }
+      if(n>180)throw Error('پاسخی نرسید. سرویس worker را بررسی کنید.');
       await new Promise(ok=>setTimeout(ok,1000));
     }
-    throw Error('پاسخی نرسید؛ worker و Kafka را بررسی کنید');
-  }catch(e){say('خطا: '+e.message)}
+  }catch(e){say('تحلیل انجام نشد: '+e.message)}
+  busy=false;
 }
 function show(id,res){
   say('');$('out').hidden=false;
-  $('rbc').textContent=res.counts.RBC||0;
-  $('wbc').textContent=res.counts.WBC||0;
-  $('plt').textContent=res.counts.Platelet||res.counts.Platelets||0;
-  $('img').src='/jobs/'+id+'/image';
+  const c=res.counts,num=v=>(v||0).toLocaleString('fa');
+  $('rbc').textContent=num(c.RBC);$('wbc').textContent=num(c.WBC);$('plt').textContent=num(c.Platelet||c.Platelets);
+  result='/jobs/'+id+'/image';$('save').href=result;view(true);
   const total=res.cells.length;
   $('diff').replaceChildren(...Object.entries(res.wbc).map(([name,n])=>{
-    const row=document.createElement('div');row.className='row';
-    row.innerHTML='<span></span><span class="bar"><i></i></span><span></span>';
-    row.children[0].textContent=name;
-    row.querySelector('i').style.width=100*n/total+'%';
-    row.children[2].textContent=n+' ('+Math.round(100*n/total)+'%)';
+    const row=document.createElement('div'),p=Math.round(100*n/total);
+    row.className='row';
+    row.innerHTML='<div><b></b><span></span></div><div class="bar"><i></i></div>';
+    row.querySelector('b').textContent=fa[name]||name;
+    row.querySelector('span').textContent=num(n)+' سلول، '+num(p)+'٪';
+    row.querySelector('i').style.width=p+'%';
     return row;
   }));
-  if(!total)$('diff').textContent='گلبول سفیدی پیدا نشد.';
+  if(!total)$('diff').textContent='در این تصویر گلبول سفیدی پیدا نشد. تصویر دیگری امتحان کنید.';
+  $('out').scrollIntoView({behavior:'smooth'});
 }
-$('file').onchange=e=>{run(e.target.files[0]);e.target.value=''};
-const d=$('drop');
+const d=$('drop'),f=$('file');
+d.onclick=e=>{if(e.target!==f)f.click()};
+d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
+f.onchange=()=>{run(f.files[0]);f.value=''};
 d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
 d.ondragleave=()=>d.classList.remove('over');
 d.ondrop=e=>{e.preventDefault();d.classList.remove('over');run(e.dataTransfer.files[0])};
+$('again').onclick=()=>f.click();
+document.addEventListener('pointermove',e=>{
+  const b=e.target.closest('.btn');if(!b)return;
+  const r=b.getBoundingClientRect();
+  b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px');
+});
 </script>
 </body>
 </html>
